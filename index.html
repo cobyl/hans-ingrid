@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hans &amp; Ingrid · 2 July 2027</title>
+<meta name="description" content="Hans & Ingrid are throwing a party — Friday 2 July 2027, Plataran Borobudur Resort & Spa.">
+<meta property="og:title" content="Hans & Ingrid · 2.7.27">
+<meta property="og:description" content="You're invited — Plataran Borobudur Resort & Spa, Central Java">
+<meta property="og:image" content="assets/page-2.png"><!-- TODO: make absolute URL once hosted -->
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a45c;
+    --gold-soft: #e2c98f;
+    --bg: #070605;
+    --frame-w: min(100vw, calc(100dvh * 9 / 16));
+    --frame-h: min(100dvh, calc(100vw * 16 / 9));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--gold-soft); overflow: hidden; }
+  body {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    display: grid; place-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Soft blurred backdrop on wide screens */
+  .backdrop {
+    position: fixed; inset: -40px; z-index: 0;
+    background: radial-gradient(ellipse at center, #1a1610 0%, #000 70%);
+  }
+  .frame {
+    position: relative; z-index: 1;
+    width: var(--frame-w); height: var(--frame-h);
+    overflow: hidden; background: #000;
+    box-shadow: 0 0 80px rgba(201,164,92,.12);
+  }
+  @media (min-aspect-ratio: 10/16) { .frame { border-radius: 14px; height: calc(var(--frame-h) - 32px); width: calc((var(--frame-h) - 32px) * 9 / 16); } }
+
+  /* ---------- Intro (envelope) ---------- */
+  .intro {
+    position: absolute; inset: 0; z-index: 5;
+    display: grid; place-items: center; cursor: pointer;
+    background: #000; transition: opacity .9s ease;
+  }
+  .intro.hidden { opacity: 0; pointer-events: none; }
+  .intro video, .intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tap-hint {
+    position: absolute; left: 0; right: 0; bottom: 12%;
+    text-align: center; font-family: Cinzel, serif; letter-spacing: .35em; font-size: clamp(11px, 2.4vh, 16px);
+    color: var(--gold-soft); text-shadow: 0 2px 12px #000;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .seal-glow {
+    position: absolute; left: 50%; top: 51.5%; width: 16%; aspect-ratio: 1; transform: translate(-50%,-50%);
+    border-radius: 50%; box-shadow: 0 0 0 0 rgba(226,201,143,.55);
+    animation: ring 2.4s ease-out infinite; pointer-events: none;
+  }
+  .intro.playing .tap-hint, .intro.playing .seal-glow { display: none; }
+  .skip {
+    position: absolute; right: 14px; bottom: 14px; z-index: 6; display: none;
+    background: rgba(0,0,0,.5); color: var(--gold-soft); border: 1px solid rgba(201,164,92,.5);
+    font: 500 13px/1 Cinzel, serif; letter-spacing: .15em; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .intro.playing .skip { display: block; }
+  @keyframes pulse { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+  @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(226,201,143,.5) } 100% { box-shadow: 0 0 0 28px rgba(226,201,143,0) } }
+
+  /* ---------- Slides ---------- */
+  .track {
+    position: absolute; inset: 0; display: flex;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    scrollbar-width: none; overscroll-behavior: contain;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; overflow: hidden; }
+  .slide > img, .slide > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .hotspot {
+    position: absolute; display: block; border-radius: 6px; cursor: pointer;
+    background: transparent; border: 0; color: transparent;
+  }
+  .hotspot:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+  body.debug .hotspot { background: rgba(255,0,80,.25); outline: 1px dashed #f05; }
+  .hotspot.flash { animation: flash .6s ease; }
+  @keyframes flash { 0% { background: rgba(226,201,143,.0) } 30% { background: rgba(226,201,143,.35) } 100% { background: rgba(226,201,143,0) } }
+
+  /* Fallback when an exported asset is missing — renders the text content */
+  .fallback {
+    position: absolute; inset: 0; padding: 14% 9%;
+    display: flex; flex-direction: column; justify-content: center; gap: 1.1em; text-align: center;
+    background: radial-gradient(ellipse at top, #1b1710, #000 75%);
+    font-size: clamp(13px, 2.1vh, 19px); line-height: 1.5; font-style: italic;
+  }
+  .fallback h1, .fallback h2 { font-family: Cinzel, serif; font-style: normal; font-weight: 400; letter-spacing: .25em; color: var(--gold); }
+  .fallback h1 { font-size: 1.9em; } .fallback h2 { font-size: 1.3em; }
+  .fallback strong { font-style: normal; color: var(--gold); letter-spacing: .08em; }
+  .fallback .left { text-align: left; }
+  .fallback ~ .hotspot { display: none; } /* hotspots match the Canva layout, not the text fallback */
+
+  /* ---------- Chrome (dots, arrows, sound) ---------- */
+  .ui { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; }
+  .dots button {
+    pointer-events: auto; width: 7px; height: 7px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: rgba(226,201,143,.35); transition: background .3s, transform .3s;
+  }
+  .dots button[aria-current="true"] { background: var(--gold-soft); transform: scale(1.35); }
+  .arrow {
+    pointer-events: auto; position: absolute; top: 50%; transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(201,164,92,.45);
+    background: rgba(0,0,0,.45); color: var(--gold-soft); font-size: 20px; cursor: pointer;
+    display: none; place-items: center; transition: opacity .3s;
+  }
+  .arrow.prev { left: 10px; } .arrow.next { right: 10px; }
+  .arrow[disabled] { opacity: 0; pointer-events: none; }
+  @media (hover: hover) and (pointer: fine) { .arrow { display: grid; } }
+  .sound {
+    pointer-events: auto; position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(201,164,92,.45); background: rgba(0,0,0,.45); color: var(--gold-soft); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .sound svg { width: 18px; height: 18px; }
+  .toast {
+    position: absolute; left: 50%; bottom: 44px; transform: translate(-50%, 20px); opacity: 0;
+    background: rgba(0,0,0,.8); border: 1px solid var(--gold); color: var(--gold-soft);
+    font: 500 14px/1 Cinzel, serif; letter-spacing: .1em; padding: 11px 18px; border-radius: 999px;
+    transition: all .35s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .ui-hidden .ui { display: none; }
+</style>
+</head>
+<body class="ui-hidden">
+<div class="backdrop"></div>
+
+<main class="frame" id="frame">
+  <section class="intro" id="intro" role="button" tabindex="0" aria-label="Open the invitation">
+    <video id="introVideo" playsinline preload="auto"></video>
+    <div class="seal-glow"></div>
+    <div class="tap-hint">TAP TO OPEN</div>
+    <button class="skip" id="skip" type="button">SKIP ›</button>
+  </section>
+
+  <div class="track" id="track"></div>
+
+  <div class="ui">
+    <button class="arrow prev" id="prev" aria-label="Previous">‹</button>
+    <button class="arrow next" id="next" aria-label="Next">›</button>
+    <button class="sound" id="sound" aria-label="Mute"></button>
+    <nav class="dots" id="dots"></nav>
+    <div class="toast" id="toast"></div>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   CONTENT CONFIG — the only part you should need to touch.
+   Export pages from Canva and drop them into /assets with these names.
+   Hotspot positions are in % of the 9:16 page (x, y, w, h).
+   Add ?debug to the URL to see the hotspot boxes.
+   ===================================================================== */
+const MAPS_URL  = "https://www.google.com/maps/search/?api=1&query=Plataran+Borobudur+Resort+%26+Spa";
+const VENUE_URL = "https://www.plataran.com/borobudur"; // TODO: confirm "Patio Colonial" link with Hans & Ingrid
+
+const CONFIG = {
+  intro: { video: "assets/page-1.mp4", poster: "assets/page-1.png" },
+  slides: [
+    { image: "assets/page-2.png", alt: "Invitation — Hans & Ingrid, 2.7.27, Plataran Borobudur Resort",
+      fallback: `<h2>INVITATION</h2><h1>2.7.27</h1><p style="font-size:1.6em">Hans &amp; Ingrid</p><p>Plataran Borobudur Resort</p>` },
+
+    { image: "assets/page-3.png", alt: "Our story and the details of the party",
+      fallback: `<h2>HANS &amp; INGRID</h2><p>are throwing a party</p>
+        <p class="left">We said "I do" on a quiet day on Ærø, a small island in Denmark, on 24 July 2026. After two photoshoots — one normal one and one reflecting the colour of our souls — we ran off to Bergen in Norway for the Beyond the Gates festival. As a honeymoon, it was a bit louder than most and involved considerably more black clothing than average.</p>
+        <p class="left">After that, life got busy. We moved to another island in the middle of the Pacific, which involved a lot of boxes, paperwork, and more fun. So we decided to wait a year before celebrating — partly to organize the move, and partly to make sure we were still happy together before inviting everyone we know.</p>
+        <p class="left">The verdict is in: we have already survived four months. The marriage is holding up, the move is almost done, and now it's time to celebrate properly with cool people like you.</p>
+        <p class="left">Please join us for our wedding celebration. We promise some special attractions, both wedding-appropriate and inappropriate.</p>
+        <p class="left"><strong>Friday, 2 July 2027, 17h – 22h<br>Plataran Borobudur Resort &amp; Spa<br>Magelang, Central Java, Indonesia</strong></p>` },
+
+    { video: "assets/page-4.mp4", image: "assets/page-4.png", alt: "The venue — Plataran Borobudur Resort & Spa",
+      hotspots: [
+        // measured on the 1080×1920 export (Nov 26)
+        { x: 4.5, y: 56.5, w: 31,  h: 19,  href: MAPS_URL,  label: "Open map" },
+        { x: 49,  y: 61.6, w: 37.5, h: 4,  href: VENUE_URL, label: "Patio Colonial" },
+        { x: 42,  y: 68,   w: 48,  h: 6.2, copy: "HANSINGRID2727", label: "Copy booking code" },
+      ],
+      fallback: `<h2>THE VENUE</h2><p style="font-style:normal;font-family:Cinzel;letter-spacing:.15em">PLATARAN BOROBUDUR<br>Resort &amp; Spa</p>
+        <p><a href="${VENUE_URL}" style="color:inherit">Patio Colonial</a> · <a href="${MAPS_URL}" style="color:inherit">Map</a></p>
+        <p>Use special code <strong>HANSINGRID2727</strong><br>when booking your stay for 1–3 July 2027 to get 15% off</p>` },
+
+    // Page 5 is blank in the Canva design for now — uncomment when it has content:
+    // { image: "assets/page-5.png", alt: "" },
+  ],
+};
+</script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const intro = $("intro"), introVideo = $("introVideo"), track = $("track"), dots = $("dots");
+  const prev = $("prev"), next = $("next"), soundBtn = $("sound"), toast = $("toast");
+  if (new URLSearchParams(location.search).has("debug")) document.body.classList.add("debug");
+
+  let muted = false;
+  const ICON_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+
+  /* ---- helpers ---- */
+  const fallbackEl = (html) => { const d = document.createElement("div"); d.className = "fallback"; d.innerHTML = html || ""; return d; };
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  /* ---- build slides ---- */
+  const slideEls = CONFIG.slides.map((s, i) => {
+    const el = document.createElement("section");
+    el.className = "slide"; el.setAttribute("aria-label", s.alt || `Page ${i + 1}`);
+
+    const useImage = () => {
+      const img = new Image(); img.src = s.image; img.alt = s.alt || ""; img.decoding = "async";
+      img.onerror = () => img.replaceWith(fallbackEl(s.fallback));
+      el.prepend(img);
+    };
+    if (s.video) {
+      const v = document.createElement("video");
+      Object.assign(v, { src: s.video, playsInline: true, loop: true, preload: "metadata" });
+      if (s.image) v.poster = s.image;
+      v.onerror = () => { v.remove(); s.image ? useImage() : el.prepend(fallbackEl(s.fallback)); };
+      el.prepend(v); el._video = v;
+    } else if (s.image) useImage();
+    else el.prepend(fallbackEl(s.fallback));
+
+    (s.hotspots || []).forEach(h => {
+      const a = document.createElement(h.href ? "a" : "button");
+      a.className = "hotspot"; a.setAttribute("aria-label", h.label || "");
+      Object.assign(a.style, { left: h.x + "%", top: h.y + "%", width: h.w + "%", height: h.h + "%" });
+      if (h.href) { a.href = h.href; a.target = "_blank"; a.rel = "noopener"; }
+      else if (h.copy) {
+        a.type = "button";
+        a.onclick = async () => {
+          try { await navigator.clipboard.writeText(h.copy); showToast("Code copied ✓"); }
+          catch { showToast(h.copy); }
+          a.classList.remove("flash"); void a.offsetWidth; a.classList.add("flash");
+        };
+      }
+      el.appendChild(a);
+    });
+
+    track.appendChild(el);
+    const dot = document.createElement("button");
+    dot.setAttribute("aria-label", `Go to page ${i + 1}`);
+    dot.onclick = () => goTo(i);
+    dots.appendChild(dot);
+    return el;
+  });
+
+  /* ---- navigation ---- */
+  let current = 0;
+  const goTo = (i) => track.scrollTo({ left: Math.max(0, Math.min(i, slideEls.length - 1)) * track.clientWidth, behavior: "smooth" });
+  prev.onclick = () => goTo(current - 1);
+  next.onclick = () => goTo(current + 1);
+  addEventListener("keydown", (e) => {
+    if (!intro.classList.contains("hidden")) { if (e.key === "Enter" || e.key === " ") openInvite(); return; }
+    if (e.key === "ArrowRight") goTo(current + 1);
+    if (e.key === "ArrowLeft") goTo(current - 1);
+  });
+
+  function setActive(i) {
+    current = i;
+    [...dots.children].forEach((d, k) => d.setAttribute("aria-current", k === i));
+    prev.disabled = i === 0; next.disabled = i === slideEls.length - 1;
+    slideEls.forEach((el, k) => {
+      const v = el._video; if (!v) return;
+      if (k === i && document.body.dataset.opened) { v.muted = muted; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
+      else v.pause();
+    });
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting && en.intersectionRatio > .6) setActive(slideEls.indexOf(en.target)); });
+  }, { root: track, threshold: [.6] });
+  slideEls.forEach(el => io.observe(el));
+  setActive(0);
+
+  /* ---- sound toggle ---- */
+  const renderSound = () => { soundBtn.innerHTML = muted ? ICON_OFF : ICON_ON; soundBtn.setAttribute("aria-label", muted ? "Unmute" : "Mute"); };
+  soundBtn.onclick = () => {
+    muted = !muted; renderSound();
+    slideEls.forEach(el => el._video && (el._video.muted = muted));
+  };
+  renderSound();
+
+  /* ---- intro: tap the seal → play envelope video → reveal slides ---- */
+  introVideo.src = CONFIG.intro.video + "#t=0.05"; // first frame as poster
+  introVideo.poster = CONFIG.intro.poster;
+  let introFailed = false;
+  introVideo.onerror = () => {
+    introFailed = true;
+    const img = new Image(); img.src = CONFIG.intro.poster; img.alt = "";
+    img.onerror = () => img.replaceWith(fallbackEl(`<h2>YOU ARE INVITED</h2><p>Hans &amp; Ingrid</p>`));
+    introVideo.replaceWith(img);
+  };
+
+  let opened = false;
+  function reveal() {
+    intro.classList.add("hidden");
+    document.body.classList.remove("ui-hidden");
+    document.body.dataset.opened = "1";
+    setActive(current);
+    introVideo.pause?.();
+  }
+  function openInvite() {
+    if (opened) return; opened = true;
+    if (introFailed) return reveal();
+    intro.classList.add("playing");
+    introVideo.currentTime = 0; introVideo.muted = false;
+    introVideo.play().catch(() => { introVideo.muted = true; introVideo.play().catch(reveal); });
+  }
+  intro.addEventListener("click", (e) => { if (e.target !== $("skip")) openInvite(); });
+  $("skip").onclick = (e) => { e.stopPropagation(); reveal(); };
+  introVideo.addEventListener("ended", reveal);
+
+  // Unlock sound on other videos with the same gesture (iOS)
+  intro.addEventListener("click", () => slideEls.forEach(el => el._video && el._video.load()), { once: true });
+})();
+</script>
+</body>
+</html>
