@@ -65,5 +65,5 @@ Video needs HTTP and won't play from `file://`. Test on a real phone when you ca
 ## Open TODOs
 
 - Confirm the "Patio Colonial" URL with the couple (`VENUE_URL` in `CONFIG`; it is a guess right now).
-- Make `og:image` an absolute URL once hosted, so WhatsApp and other link previews show the image.
+- Hosted on GitHub Pages: https://cobyl.github.io/hans-ingrid/ (pushing to `main` deploys). If a custom domain is added, update `og:image` and `og:url`.
 - Possibly an RSVP (Google Form or Formspree) and content for page 5.
